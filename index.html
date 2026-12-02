@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>11 «Б» — Расписание</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:'Manrope',system-ui,sans-serif;
+    color:#eef0ff;background:#05060f;overflow:hidden;
+    display:grid;place-items:center;padding:14px;
+  }
+  .bg{position:fixed;inset:0;overflow:hidden;z-index:-1}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 22s ease-in-out infinite}
+  .b1{width:520px;height:520px;background:#7c5cff;top:-15%;left:-12%}
+  .b2{width:460px;height:460px;background:#00e5ff;bottom:-18%;right:-12%;animation-delay:-7s}
+  .b3{width:400px;height:400px;background:#ff4f9a;top:45%;left:55%;animation-delay:-13s}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(50px,-40px) scale(1.12)}
+    66%{transform:translate(-40px,30px) scale(.92)}
+  }
+
+  .app{
+    width:min(760px,100%);
+    padding:22px;border-radius:28px;
+    background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.13);
+    backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+    box-shadow:0 40px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+    display:flex;flex-direction:column;gap:16px;
+    animation:pop .7s cubic-bezier(.2,.9,.2,1);
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    font-family:'Unbounded';font-weight:900;font-size:14px;
+    background:linear-gradient(135deg,#7c5cff,#00e5ff);
+    box-shadow:0 10px 26px rgba(124,92,255,.55);
+  }
+  .clock{font-family:'Unbounded';font-weight:700;font-size:24px;letter-spacing:.5px;line-height:1;
+    background:linear-gradient(90deg,#fff,#a9b4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .date{font-size:12px;color:#9aa0c0;margin-top:4px;text-transform:capitalize}
+
+  .week{display:flex;gap:5px}
+  .week div{
+    font-size:11px;font-weight:700;letter-spacing:.04em;
+    padding:7px 9px;border-radius:11px;color:#8b91b5;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.06);
+    transition:.35s;
+  }
+  .week div.today{
+    color:#fff;background:linear-gradient(135deg,#7c5cff,#00e5ff);
+    box-shadow:0 8px 22px rgba(124,92,255,.55);transform:translateY(-2px);
+  }
+
+  /* ===== УТРО ===== */
+  .morning{animation:fadeIn .5s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .m-greet{
+    font-family:'Unbounded';font-weight:800;font-size:clamp(21px,4vw,28px);
+    margin-bottom:4px;
+    background:linear-gradient(90deg,#fff,#a9b4ff,#00e5ff,#fff);
+    background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:grad 5s linear infinite;
+  }
+  @keyframes grad{to{background-position:300% 0}}
+
+  .m-count{color:#9aa0c0;font-size:13px;margin-bottom:12px}
+  .m-count b{color:#00e5ff;font-weight:800}
+
+  .m-list{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow:auto;padding-right:4px}
+  .m-list::-webkit-scrollbar{width:6px}
+  .m-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+
+  .lesson-row{
+    display:flex;gap:12px;align-items:center;
+    padding:10px 12px;border-radius:13px;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.07);
+    border-left:3px solid var(--acc);
+    animation:slideIn .55s cubic-bezier(.2,.9,.2,1) both;
+    animation-delay:calc(var(--i) * 70ms);
+    transition:background .3s, transform .25s;
+  }
+  .lesson-row:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}
+  @keyframes slideIn{
+    from{opacity:0;transform:translateX(-16px)}
+    to{opacity:1;transform:none}
+  }
+  .lr-num{font-family:'Unbounded';font-weight:700;font-size:11px;color:#8b91b5;width:16px;text-align:center;flex:0 0 auto}
+  .lr-time{font-family:'Unbounded';font-weight:700;font-size:13px;color:var(--acc);min-width:46px;flex:0 0 auto}
+  .lr-body{flex:1;min-width:0}
+  .lr-subj{font-weight:800;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lr-meta{font-size:11px;color:#8b91b5;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lr-room{
+    font-size:11px;font-weight:700;color:#cfd4ff;
+    padding:3px 8px;border-radius:8px;
+    background:rgba(255,255,255,.07);
+    white-space:nowrap;flex:0 0 auto;
+  }
+
+  /* ===== ДЕНЬ ===== */
+  .card{
+    --acc:#7c5cff;position:relative;overflow:hidden;
+    padding:18px 20px;border-radius:22px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1);
+    transition:.4s;
+  }
+  .card.now{
+    border-color:color-mix(in srgb,var(--acc) 55%,transparent);
+    box-shadow:0 0 46px -8px var(--acc);
+  }
+  .card.next{opacity:.92}
+
+  .label{display:flex;align-items:center;gap:8px;
+    font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:#8b91b5;font-weight:800;margin-bottom:9px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#ff2f6d;
+    box-shadow:0 0 0 0 rgba(255,47,109,.8);animation:pulse 1.6s infinite}
+  @keyframes pulse{to{box-shadow:0 0 0 14px rgba(255,47,109,0)}}
+  .ndot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+
+  .subj{font-family:'Unbounded';font-weight:700;line-height:1.18;
+    font-size:clamp(16px,2.4vw,22px);margin-bottom:6px;
+    text-shadow:0 2px 18px rgba(0,0,0,.45)}
+  .subj.small{font-size:clamp(14px,1.9vw,18px)}
+  .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#9aa0c0}
+  .meta b{color:#cfd4ff;font-weight:700}
+
+  .now-row{display:flex;gap:16px;align-items:center;justify-content:space-between}
+  .now-info{flex:1;min-width:0}
+
+  .ring{
+    flex:0 0 auto;width:92px;height:92px;border-radius:50%;
+    background:conic-gradient(from -90deg, var(--acc) calc(var(--p)*1%), rgba(255,255,255,.08) 0);
+    display:grid;place-items:center;
+    transition:background .5s linear;
+    filter:drop-shadow(0 0 16px color-mix(in srgb,var(--acc) 60%,transparent));
+  }
+  .ring-inner{
+    width:76px;height:76px;border-radius:50%;
+    background:#0b0d1c;display:grid;place-content:center;text-align:center;
+    box-shadow:inset 0 0 22px rgba(0,0,0,.7);
+  }
+  .ring-val{font-family:'Unbounded';font-weight:700;font-size:19px;line-height:1}
+  .ring-cap{font-size:9px;color:#8b91b5;margin-top:3px;letter-spacing:.05em}
+
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:14px}
+  .fill{
+    height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--acc),#00e5ff);
+    transition:width .9s cubic-bezier(.2,.9,.2,1);
+    position:relative;overflow:hidden;
+  }
+  .fill::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:shine 2.2s infinite;
+  }
+  @keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+  .next-row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+  .next-info{flex:1;min-width:0}
+  .next-time{text-align:right;flex:0 0 auto}
+  .ntime{font-family:'Unbounded';font-weight:700;font-size:15px;color:#dfe3ff;white-space:nowrap}
+  .nleft{font-size:11.5px;color:#8b91b5;margin-top:4px}
+
+  .swap{animation:swapIn .55s cubic-bezier(.2,.9,.2,1)}
+  @keyframes swapIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ===== ВЫХОДНЫЕ ===== */
+  .weekend{text-align:center;padding:22px 8px 10px;animation:swapIn .6s cubic-bezier(.2,.9,.2,1)}
+  .wemoji{font-size:50px;animation:bounce 2.4s ease-in-out infinite;display:inline-block}
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+  .wtitle{font-family:'Unbounded';font-weight:900;font-size:clamp(32px,7vw,52px);
+    letter-spacing:.04em;margin:4px 0 8px;
+    background:linear-gradient(90deg,#7c5cff,#00e5ff,#ff4f9a,#7c5cff);
+    background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:grad 6s linear infinite}
+  .wsub{color:#9aa0c0;font-size:13px}
+  .wcount{margin-top:12px;font-size:12.5px;color:#cfd4ff;font-weight:700;
+    display:inline-block;padding:7px 14px;border-radius:99px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+
+  [hidden]{display:none!important}
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width:520px){
+    body{padding:10px}
+    .app{padding:16px;border-radius:24px;gap:12px}
+    .logo{width:42px;height:42px;font-size:13px;border-radius:12px}
+    .clock{font-size:21px}
+    .week div{padding:6px 7px;font-size:10px}
+    .now-row{flex-direction:column;align-items:stretch;gap:12px}
+    .ring{width:78px;height:78px;margin:0 auto}
+    .ring-inner{width:64px;height:64px}
+    .ring-val{font-size:16px}
+    .next-row{flex-direction:column;align-items:stretch;gap:6px}
+    .next-time{text-align:left}
+    .m-list{max-height:300px}
+    .lr-subj{font-size:12.5px}
+    .lr-meta{font-size:10.5px}
+  }
+  @media (max-width:360px){
+    .lr-room{display:none}
+    .week div:nth-child(n+6){display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+
+<div class="app">
+  <header class="head">
+    <div class="brand">
+      <div class="logo">11Б</div>
+      <div>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="date" id="date">—</div>
+      </div>
+    </div>
+    <div class="week" id="week"></div>
+  </header>
+
+  <!-- УТРО: список всех уроков дня -->
+  <div id="morningView" class="morning" hidden>
+    <div class="m-greet" id="mGreet">Доброе утро 🌅</div>
+    <div class="m-count" id="mCount">—</div>
+    <div class="m-list" id="mList"></div>
+  </div>
+
+  <!-- ДЕНЬ: сейчас/следующий -->
+  <div id="dayView">
+    <div class="card now" id="nowCard">
+      <div class="now-row">
+        <div class="now-info" id="nowInfo">
+          <div class="label"><span class="dot"></span><span id="nowLabel">Сейчас идёт</span></div>
+          <div class="subj" id="nowSubj">—</div>
+          <div class="meta" id="nowMeta"></div>
+        </div>
+        <div class="ring" id="ring">
+          <div class="ring-inner">
+            <div class="ring-val" id="ringVal">—</div>
+            <div class="ring-cap" id="ringCap">мин</div>
+          </div>
+        </div>
+      </div>
+      <div class="bar"><div class="fill" id="nowFill"></div></div>
+    </div>
+
+    <div class="card next" id="nextCard" style="margin-top:14px">
+      <div class="label"><span class="ndot"></span>Следующий урок</div>
+      <div class="next-row">
+        <div class="next-info" id="nextInfo">
+          <div class="subj small" id="nextSubj">—</div>
+          <div class="meta" id="nextMeta"></div>
+        </div>
+        <div class="next-time">
+          <div class="ntime" id="nextTime">—</div>
+          <div class="nleft" id="nextLeft"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВЫХОДНЫЕ -->
+  <div id="weekendView" class="weekend" hidden>
+    <div class="wemoji">🎉</div>
+    <div class="wtitle">ВЫХОДНЫЕ</div>
+    <div class="wsub">Отдыхай, набирайся сил 😎</div>
+    <div class="wcount" id="wCount"></div>
+  </div>
+</div>
+
+<script>
+/* ============ РАСПИСАНИЕ ============ */
+const T = {
+  1:["08:30","09:15"], 2:["09:25","10:10"], 3:["10:20","11:05"],
+  4:["11:15","12:00"], 5:["12:15","13:00"], 6:["13:10","13:55"], 7:["14:00","14:45"]
+};
+
+const SCHEDULE = {
+  1:[
+    {subj:"Русский язык и литература",teacher:"BOGACI ALIONA",room:"103"},
+    {subj:"География",teacher:"STRUC OXANA",room:"103"},
+    {subj:"Английский язык",teacher:"REVENCO ELENA",room:"103"},
+    {subj:"Немецкий язык",teacher:"PODGORNEAC NATALIA",room:"103"},
+    {subj:"Математика",teacher:"IORDEC MARIA",room:"103"},
+    {subj:"История румын и Всемирная история",teacher:"CUCIURCA OLGA",room:"103"},
+    {subj:"Читая, учусь быть",teacher:"BOGACI ALIONA",room:"103"}
+  ],
+  2:[
+    {subj:"Физкультура",teacher:"AVRONOV MAXIM",room:"Спортзал"},
+    {subj:"Румынский язык и лит-ра (2-й)",teacher:"BUCEAȚCHI IRINA",room:"103"},
+    {subj:"Румынский язык и литература",teacher:"BOGACI ALIONA",room:"103"},
+    {subj:"Английский язык",teacher:"REVENCO ELENA",room:"103"},
+    {subj:"География",teacher:"STRUC OXANA",room:"103"},
+    {subj:"Физика. Астрономия",teacher:"CERNEI LILIA",room:"103"},
+    {subj:"Образование для общества",teacher:"JICRIVEȚCAIA ANJELICA",room:"103"}
+  ],
+  3:[
+    {subj:"Биология",teacher:"DMYTRENKO KATERYNA",room:"103"},
+    {subj:"Математика",teacher:"IORDEC MARIA",room:"103"},
+    {subj:"Румынский язык и лит-ра",teacher:"BOGACI ALIONA",room:"103"},
+    {subj:"Английский язык",teacher:"REVENCO ELENA",room:"103"},
+    {subj:"Румынский язык и литература",teacher:"BOGACI ALIONA",room:"103"},
+    {subj:"Румынский язык и лит-ра (2-й)",teacher:"BUCEAȚCHI IRINA",room:"103"},
+    {subj:"Образование для общества",teacher:"JICRIVEȚCAIA ANJELICA",room:"103"}
+  ],
+  4:[
+    {subj:"Румынский язык и лит-ра (2-й)",teacher:"BUCEAȚCHI IRINA",room:"103"},
+    {subj:"История румын и Всемирная история",teacher:"CUCIURCA OLGA",room:"103"},
+    {subj:"Математика",teacher:"IORDEC MARIA",room:"103"},
+    {subj:"Немецкий язык",teacher:"PODGORNEAC NATALIA",room:"103"},
+    {subj:"Румынский язык и литература",teacher:"BOGACI ALIONA",room:"103"},
+    {subj:"Физика. Астрономия",teacher:"CERNEI LILIA",room:"103"},
+    {subj:"Развитие личности",teacher:"BOGACI ALIONA",room:"103"}
+  ],
+  5:[
+    {subj:"Информатика",teacher:"MATLAȘEVA MARINA",room:"201"},
+    {subj:"Всемирная литература",teacher:"BOGACI ALIONA",room:"103"},
+    {subj:"Румынский язык и лит-ра (2-й)",teacher:"BUCEAȚCHI IRINA",room:"103"},
+    {subj:"Химия",teacher:"DEIDEI OLENA",room:"103"},
+    {subj:"История румын и Всемирная история",teacher:"CUCIURCA OLGA",room:"103"},
+    {subj:"Физкультура",teacher:"AVRONOV MAXIM",room:"Спортзал"}
+  ],
+  6:null,
+  0:null
+};
+
+/* ============ КОНСТАНТЫ ============ */
+const MORNING_UNTIL = 8*60 + 20; // 08:20 — до этого показываем все уроки дня
+
+/* ============ ХЕЛПЕРЫ ============ */
+const $ = id => document.getElementById(id);
+const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const pad = n => String(n).padStart(2,'0');
+
+function subjColor(name){
+  let h = 0;
+  for (const c of name) h = (h*31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 88% 64%)`;
+}
+
+function humanDiff(a,b){
+  const ms = b - a;
+  const d = Math.floor(ms/86400000);
+  const h = Math.floor(ms%86400000/3600000);
+  const m = Math.floor(ms%3600000/60000);
+  if (d > 0) return `${d} д ${h} ч`;
+  if (h > 0) return `${h} ч ${m} мин`;
+  return `${Math.max(0,m)} мин`;
+}
+
+function nextSchoolStart(now){
+  for (let i = 0; i < 8; i++){
+    const d = new Date(now);
+    d.setDate(d.getDate() + i);
+    d.setHours(8,30,0,0);
+    if (d > now && SCHEDULE[d.getDay()]) return d;
+  }
+  return null;
+}
+
+function greetingFor(h){
+  if (h < 5)  return 'Доброй ночи 🌙';
+  if (h < 12) return 'Доброе утро 🌅';
+  if (h < 18) return 'Добрый день ☀️';
+  return 'Добрый вечер 🌆';
+}
+
+function flash(el){
+  el.classList.remove('swap');
+  void el.offsetWidth;
+  el.classList.add('swap');
+}
+
+/* ============ DOM ============ */
+const clockEl=$('clock'), dateEl=$('date'), weekEl=$('week');
+const morningView=$('morningView'), mGreet=$('mGreet'), mCount=$('mCount'), mList=$('mList');
+const dayView=$('dayView'), weekendView=$('weekendView'), wCount=$('wCount');
+const nowCard=$('nowCard'), nowInfo=$('nowInfo'), nowLabel=$('nowLabel'),
+      nowSubj=$('nowSubj'), nowMeta=$('nowMeta'), ringEl=$('ring'),
+      ringVal=$('ringVal'), ringCap=$('ringCap'), nowFill=$('nowFill');
+const nextCard=$('nextCard'), nextInfo=$('nextInfo'), nextSubj=$('nextSubj'),
+      nextMeta=$('nextMeta'), nextTime=$('nextTime'), nextLeft=$('nextLeft');
+
+[1,2,3,4,5,6,0].forEach(d=>{
+  const el = document.createElement('div');
+  el.textContent = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d];
+  el.dataset.day = d;
+  weekEl.appendChild(el);
+});
+
+let lastNowKey = '', lastNextKey = '', lastMorningKey = '';
+
+/* ============ ГЛАВНЫЙ ЦИКЛ ============ */
+function update(){
+  const now = new Date();
+  clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  dateEl.textContent = now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+
+  const day = now.getDay();
+  [...weekEl.children].forEach(c => c.classList.toggle('today', +c.dataset.day === day));
+
+  const list = SCHEDULE[day];
+  const nowM = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+
+  /* ---- ВЫХОДНЫЕ ---- */
+  if (!list){
+    morningView.hidden = true;
+    dayView.hidden = true;
+    weekendView.hidden = false;
+    const ns = nextSchoolStart(now);
+    wCount.textContent = ns ? `⏳ До уроков: ${humanDiff(now, ns)}` : '';
+    return;
+  }
+
+  weekendView.hidden = true;
+
+  /* ---- УТРО (до 08:20) ---- */
+  if (nowM < MORNING_UNTIL){
+    morningView.hidden = false;
+    dayView.hidden = true;
+
+    mGreet.textContent = greetingFor(now.getHours());
+
+    const firstStart = toMin(T[1][0]);
+    const mins = Math.ceil(firstStart - nowM);
+    if (mins > 0){
+      mCount.innerHTML = `До первого урока осталось <b>${mins} мин</b> · сегодня ${list.length} уроков`;
+    } else {
+      mCount.innerHTML = `<b>Первый урок начинается!</b>`;
+    }
+
+    const mKey = `${day}-${list.length}`;
+    if (mKey !== lastMorningKey){
+      lastMorningKey = mKey;
+      mList.innerHTML = list.map((L,i)=>{
+        const [s] = T[i+1];
+        const c = subjColor(L.subj);
+        return `<div class="lesson-row" style="--i:${i};--acc:${c}">
+          <div class="lr-num">${i+1}</div>
+          <div class="lr-time">${s}</div>
+          <div class="lr-body">
+            <div class="lr-subj">${L.subj}</div>
+            <div class="lr-meta">${L.teacher}</div>
+          </div>
+          <div class="lr-room">${L.room}</div>
+        </div>`;
+      }).join('');
+    }
+    return;
+  }
+
+  /* ---- ДЕНЬ ---- */
+  morningView.hidden = true;
+  dayView.hidden = false;
+
+  let cur = -1, nxt = -1;
+  for (let i = 0; i < list.length; i++){
+    const [s,e] = T[i+1];
+    if (nowM >= toMin(s) && nowM < toMin(e)) cur = i;
+    if (nowM < toMin(s) && nxt === -1) nxt = i;
+  }
+
+  let acc, key, label, subj, meta, pct, ringTxt, ringCapTxt;
+
+  if (cur >= 0){
+    const L = list[cur];
+    const [s,e] = T[cur+1];
+    const sm = toMin(s), em = toMin(e);
+    acc = subjColor(L.subj);
+    key = 'L' + cur;
+    label = 'Сейчас идёт';
+    subj = L.subj;
+    meta = `<b>${L.teacher}</b><span>каб. ${L.room}</span><span>${s} – ${e}</span>`;
+    pct = Math.min(100, Math.max(0, (nowM - sm)/(em - sm)*100));
+    ringTxt = Math.ceil(em - nowM);
+    ringCapTxt = 'мин до конца';
+  } else if (nxt === 0){
+    const [s] = T[1];
+    acc = '#00e5ff'; key = 'B';
+    label = 'Скоро в школу';
+    subj = 'Уроки ещё не начались 😴';
+    meta = `<span>Первый урок в <b>${s}</b></span>`;
+    pct = 0;
+    ringTxt = Math.ceil(toMin(s) - nowM);
+    ringCapTxt = 'мин до старта';
+  } else if (nxt > 0){
+    const prevEnd   = toMin(T[nxt][1]);
+    const nextStart = toMin(T[nxt+1][0]);
+    const L = list[nxt];
+    acc = subjColor(L.subj);
+    key = 'P' + nxt;
+    label = 'Перемена';
+    subj = 'Перемена ☕';
+    meta = `<span>Дальше: <b>${L.subj}</b></span><span>каб. ${L.room}</span>`;
+    pct = Math.min(100, M
